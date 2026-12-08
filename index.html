@@ -1,12 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Quiz Master</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div class="quiz-container">
@@ -16,36 +19,101 @@
             <p>Test your knowledge and challenge yourself!</p>
         </header>
 
-        <!-- Score Board -->
-        <div class="score-board">
-            <div class="score-box">
-                <span>👤 Player</span>
-                <h2 id="player-score">0</h2>
+        <!-- Start Section -->
+
+        <div id="start-section" class="start-section">
+
+            <div class="start-icon">🎯</div>
+
+            <h2>Ready to Play?</h2>
+
+            <p>
+                Answer 10 questions and see how much you know
+                about HTML, CSS, and JavaScript.
+            </p>
+
+            <div class="game-rules">
+                <p>📚 10 Questions</p>
+                <p>⭐ 1 Point for Every Correct Answer</p>
+                <p>🏆 Beat the Computer to Win</p>
             </div>
 
-            <div class="score-box">
-                <span>🤖 Computer</span>
-                <h2 id="computer-score">0</h2>
-            </div>
+            <button id="start-btn" class="start-btn">
+                Start Game →
+            </button>
+
         </div>
 
+
         <!-- Quiz Section -->
-        <div id="quiz-section">
+
+        <div id="quiz-section" class="hidden">
+
+            <!-- Score Board -->
+
+            <div class="score-board">
+
+                <div class="score-box player-box">
+                    <span>👤 Player</span>
+                    <h2 id="player-score">0</h2>
+                </div>
+
+                <div class="score-box computer-box">
+                    <span>🤖 Computer</span>
+                    <h2 id="computer-score">0</h2>
+                </div>
+
+            </div>
+
+
+            <!-- Quiz Information -->
 
             <div class="quiz-info">
-                <span id="question-number">Question 1 / 10</span>
+
+                <span id="question-number">
+                    Question 1 / 10
+                </span>
+
                 <span id="turn">Your Turn</span>
+
             </div>
 
-            <div class="progress-bar">
+
+            <!-- Progress Bar -->
+
+            <div
+                class="progress-bar"
+                role="progressbar"
+                aria-label="Quiz progress"
+                aria-valuemin="0"
+                aria-valuemax="10"
+                aria-valuenow="0"
+                id="progress-container"
+            >
+
                 <div id="progress" class="progress"></div>
+
             </div>
 
-            <h2 id="question">Loading question...</h2>
+
+            <!-- Question -->
+
+            <h2 id="question">
+                Loading question...
+            </h2>
+
+
+            <!-- Answer Options -->
 
             <div id="options" class="options"></div>
 
-            <p id="feedback"></p>
+
+            <!-- Feedback -->
+
+            <p id="feedback" aria-live="polite"></p>
+
+
+            <!-- Next Button -->
 
             <button id="next-btn" class="next-btn" disabled>
                 Next Question →
@@ -53,19 +121,55 @@
 
         </div>
 
-        <!-- Result Section -->
-        <div id="result-section" class="hidden">
-            <div class="result-icon">🏆</div>
-            <h2>Quiz Completed!</h2>
-            <p id="result-message"></p>
 
-            <div class="final-score">
-                <span>Your Final Score</span>
-                <h1 id="final-score">0 / 10</h1>
+        <!-- Result Section -->
+
+        <div id="result-section" class="hidden">
+
+            <div class="result-icon" id="result-icon">
+                🏆
             </div>
 
-            <button id="restart-btn">🔄 Play Again</button>
+            <h2 id="result-title">
+                Quiz Completed!
+            </h2>
+
+            <p id="result-message"></p>
+
+
+            <!-- Final Score -->
+
+            <div class="final-score">
+
+                <span>Your Final Score</span>
+
+                <h1 id="final-score">0 / 10</h1>
+
+                <div class="result-score-details">
+
+                    <p>
+                        👤 Player:
+                        <strong id="final-player-score">0</strong>
+                    </p>
+
+                    <p>
+                        🤖 Computer:
+                        <strong id="final-computer-score">0</strong>
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- Restart Button -->
+
+            <button id="restart-btn" class="restart-btn">
+                🔄 Play Again
+            </button>
+
         </div>
+
 
         <footer>
             <p>Made with ❤️ using HTML, CSS & JavaScript</p>
@@ -73,6 +177,8 @@
 
     </div>
 
+
     <script src="script.js"></script>
+
 </body>
 </html>
