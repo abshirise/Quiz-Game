@@ -1,4 +1,3 @@
-
 // ========================================
 // 1. QUESTIONS ARRAY OF OBJECTS
 // ========================================
@@ -99,28 +98,65 @@ let selectedAnswer = false;
 // 4. DOM ELEMENTS
 // ========================================
 
+const startSection = document.getElementById("start-section");
+const quizSection = document.getElementById("quiz-section");
+const resultSection = document.getElementById("result-section");
+
+const startBtn = document.getElementById("start-btn");
+const nextBtn = document.getElementById("next-btn");
+const restartBtn = document.getElementById("restart-btn");
+
 const questionElement = document.getElementById("question");
 const optionsElement = document.getElementById("options");
 
 const questionNumber = document.getElementById("question-number");
+const turn = document.getElementById("turn");
+
 const playerScore = document.getElementById("player-score");
 const computerScore = document.getElementById("computer-score");
 
 const feedback = document.getElementById("feedback");
-const nextBtn = document.getElementById("next-btn");
 const progress = document.getElementById("progress");
-
-const quizSection = document.getElementById("quiz-section");
-const resultSection = document.getElementById("result-section");
+const progressContainer = document.getElementById("progress-container");
 
 const finalScore = document.getElementById("final-score");
-const resultMessage = document.getElementById("result-message");
+const finalPlayerScore = document.getElementById("final-player-score");
+const finalComputerScore = document.getElementById("final-computer-score");
 
-const restartBtn = document.getElementById("restart-btn");
+const resultMessage = document.getElementById("result-message");
+const resultTitle = document.getElementById("result-title");
+const resultIcon = document.getElementById("result-icon");
 
 
 // ========================================
-// 5. DISPLAY QUESTION
+// 5. START GAME
+// ========================================
+
+function startGame() {
+
+    currentQuestion = 0;
+
+    score.player = 0;
+    score.computer = 0;
+
+    selectedAnswer = false;
+
+    updateScore();
+
+    startSection.classList.add("hidden");
+    resultSection.classList.add("hidden");
+
+    quizSection.classList.remove("hidden");
+
+    showQuestion();
+
+}
+
+startBtn.addEventListener("click", startGame);
+
+
+// ========================================
+// 6. DISPLAY QUESTION
 // ========================================
 
 function showQuestion() {
@@ -134,22 +170,31 @@ function showQuestion() {
     questionNumber.textContent =
         `Question ${currentQuestion + 1} / ${questions.length}`;
 
-    document.getElementById("turn").textContent = "Your Turn";
+    turn.textContent = "Your Turn";
 
     feedback.textContent = "";
+    feedback.style.color = "";
 
     nextBtn.disabled = true;
+    nextBtn.textContent = "Next Question →";
 
     // Update progress bar
 
-    progress.style.width =
-        `${(currentQuestion / questions.length) * 100}%`;
+    const progressPercentage =
+        (currentQuestion / questions.length) * 100;
+
+    progress.style.width = `${progressPercentage}%`;
+
+    progressContainer.setAttribute(
+        "aria-valuenow",
+        currentQuestion
+    );
 
     // Clear previous options
 
     optionsElement.innerHTML = "";
 
-    // Loop through choices array
+    // Display answer choices using forEach()
 
     current.choices.forEach((choice, index) => {
 
@@ -157,10 +202,15 @@ function showQuestion() {
 
         button.classList.add("option-btn");
 
-        button.textContent = `${String.fromCharCode(65 + index)}. ${choice}`;
+        button.textContent =
+            `${String.fromCharCode(65 + index)}. ${choice}`;
+
+        button.dataset.answer = choice;
 
         button.addEventListener("click", function () {
+
             checkAnswer(choice, button);
+
         });
 
         optionsElement.appendChild(button);
@@ -171,34 +221,49 @@ function showQuestion() {
 
 
 // ========================================
-// 6. CHECK ANSWER USING IF / ELSE
+// 7. CHECK ANSWER USING IF / ELSE
 // ========================================
 
 function checkAnswer(choice, selectedButton) {
 
-    if (selectedAnswer) return;
+    // Prevent multiple answers
+
+    if (selectedAnswer) {
+        return;
+    }
 
     selectedAnswer = true;
 
     const correctAnswer = questions[currentQuestion].answer;
 
-    const allButtons = document.querySelectorAll(".option-btn");
+    const allButtons =
+        document.querySelectorAll(".option-btn");
+
+    // Disable all answer buttons
 
     allButtons.forEach(button => {
+
         button.disabled = true;
 
-        if (button.textContent.slice(3) === correctAnswer) {
+        // Highlight correct answer
+
+        if (button.dataset.answer === correctAnswer) {
+
             button.classList.add("correct");
+
         }
+
     });
 
-    // IF / ELSE CONDITIONAL
+
+    // Check the selected answer
 
     if (choice === correctAnswer) {
 
         score.player++;
 
-        feedback.textContent = "🎉 Correct! Great job!";
+        feedback.textContent =
+            "🎉 Correct! Great job!";
 
         feedback.style.color = "#28a745";
 
@@ -215,19 +280,30 @@ function checkAnswer(choice, selectedButton) {
 
     }
 
+
     // Update scores
 
     updateScore();
 
-    document.getElementById("turn").textContent = "Round Completed";
+    turn.textContent = "Round Completed";
+
+    // Enable next question button
 
     nextBtn.disabled = false;
+
+    // Change button text on final question
+
+    if (currentQuestion === questions.length - 1) {
+
+        nextBtn.textContent = "See Final Results 🏆";
+
+    }
 
 }
 
 
 // ========================================
-// 7. UPDATE SCORE
+// 8. UPDATE SCORE
 // ========================================
 
 function updateScore() {
@@ -240,10 +316,14 @@ function updateScore() {
 
 
 // ========================================
-// 8. NEXT QUESTION
+// 9. NEXT QUESTION
 // ========================================
 
 nextBtn.addEventListener("click", function () {
+
+    if (!selectedAnswer) {
+        return;
+    }
 
     currentQuestion++;
 
@@ -261,7 +341,7 @@ nextBtn.addEventListener("click", function () {
 
 
 // ========================================
-// 9. SHOW FINAL RESULTS
+// 10. SHOW FINAL RESULTS
 // ========================================
 
 function showResults() {
@@ -270,27 +350,53 @@ function showResults() {
 
     resultSection.classList.remove("hidden");
 
+    // Complete progress bar
+
     progress.style.width = "100%";
+
+    progressContainer.setAttribute(
+        "aria-valuenow",
+        questions.length
+    );
+
+    // Display final scores
 
     finalScore.textContent =
         `${score.player} / ${questions.length}`;
 
-    // IF / ELSE TO DETERMINE WINNER
+    finalPlayerScore.textContent = score.player;
+
+    finalComputerScore.textContent = score.computer;
+
+
+    // Determine the winner
 
     if (score.player > score.computer) {
 
+        resultIcon.textContent = "🏆";
+
+        resultTitle.textContent = "Congratulations! You Won!";
+
         resultMessage.textContent =
-            "🏆 Congratulations! You won the quiz!";
+            "Amazing work! You scored more points than the computer.";
 
     } else if (score.player < score.computer) {
 
+        resultIcon.textContent = "😔";
+
+        resultTitle.textContent = "You Lost!";
+
         resultMessage.textContent =
-            "Keep practicing! You can do better next time.";
+            "The computer won this round. Keep practicing and try again!";
 
     } else {
 
+        resultIcon.textContent = "🤝";
+
+        resultTitle.textContent = "It's a Tie!";
+
         resultMessage.textContent =
-            "🤝 It's a tie! Both scored equally.";
+            "Both players scored equally. Great competition!";
 
     }
 
@@ -298,30 +404,11 @@ function showResults() {
 
 
 // ========================================
-// 10. RESTART GAME
+// 11. RESTART GAME
 // ========================================
 
 restartBtn.addEventListener("click", function () {
 
-    currentQuestion = 0;
-
-    score.player = 0;
-
-    score.computer = 0;
-
-    updateScore();
-
-    resultSection.classList.add("hidden");
-
-    quizSection.classList.remove("hidden");
-
-    showQuestion();
+    startGame();
 
 });
-
-
-// ========================================
-// 11. START GAME
-// ========================================
-
-showQuestion();
